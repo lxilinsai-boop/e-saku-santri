@@ -1,5 +1,8 @@
 <?php
 
+putenv('PGOPTIONS');
+unset($_ENV['PGOPTIONS'], $_SERVER['PGOPTIONS']);
+
 $storageDirs = [
     '/tmp/storage/framework/views',
     '/tmp/storage/framework/cache/data',
