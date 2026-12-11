@@ -53,7 +53,7 @@
                                 data-formatted-balance="Rp {{ number_format($st->balance, 0, ',', '.') }}"
                                 data-nis="{{ $st->nis }}"
                                 data-room="{{ $st->room }}"
-                                data-parent="{{ $st->parent->name ?? '-' }}"
+                                data-parent="{{ $st->parent?->name ?? 'Menunggu Wali (' . ($st->parent_phone ?? '-') . ')' }}"
                                 {{ $selectedStudentId == $st->id ? 'selected' : '' }}>
                                 {{ $st->name }} (NIS: {{ $st->nis }} - {{ $st->room }}) - Saldo: Rp {{ number_format($st->balance, 0, ',', '.') }}
                             </option>

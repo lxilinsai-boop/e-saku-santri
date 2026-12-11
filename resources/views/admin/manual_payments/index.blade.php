@@ -45,8 +45,8 @@
                                     <div class="text-[11px] text-slate-500">NIS: {{ $trx->student->nis }}</div>
                                 </td>
                                 <td class="py-4 px-4">
-                                    <div class="font-bold text-slate-800">{{ $trx->student->parent->name }}</div>
-                                    <div class="text-[11px] text-slate-500">📱 {{ $trx->student->parent->phone ?? '-' }}</div>
+                                    <div class="font-bold text-slate-800">{{ $trx->student->parent?->name ?? 'Belum Terhubung' }}</div>
+                                    <div class="text-[11px] text-slate-500">📱 {{ $trx->student->parent?->phone ?? $trx->student->parent_phone ?? '-' }}</div>
                                 </td>
                                 <td class="py-4 px-4 text-right font-black text-emerald-800 text-base tabular-nums">
                                     Rp {{ number_format($trx->amount, 0, ',', '.') }}

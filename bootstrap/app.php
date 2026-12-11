@@ -21,7 +21,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->report(function (\Throwable $e): void {
+            if (isset($_ENV['VERCEL']) || getenv('VERCEL')) {
+                error_log('APP_ERROR: ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
+            }
+        });
     })->create();
 
 if (isset($_ENV['VERCEL']) || getenv('VERCEL')) {

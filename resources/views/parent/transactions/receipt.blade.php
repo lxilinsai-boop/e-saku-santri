@@ -60,8 +60,8 @@
             </div>
             <div>
                 <span class="text-slate-400 font-semibold block uppercase">Wali Santri</span>
-                <span class="font-bold text-slate-800 block">{{ $transaction->student->parent->name }}</span>
-                <span class="text-slate-500">{{ $transaction->student->parent->phone ?? '-' }}</span>
+                <span class="font-bold text-slate-800 block">{{ $transaction->student->parent?->name ?? 'Belum Terhubung' }}</span>
+                <span class="text-slate-500">{{ $transaction->student->parent?->phone ?? $transaction->student->parent_phone ?? '-' }}</span>
             </div>
         </div>
 
@@ -99,7 +99,7 @@
             <div>
                 <p class="mb-12">Wali Santri / Penerima,</p>
                 <p class="font-bold text-slate-800 border-t border-slate-300 pt-1 inline-block px-4">
-                    {{ $transaction->student->parent->name }}
+                    {{ $transaction->student->parent?->name ?? 'Belum Terhubung' }}
                 </p>
             </div>
             <div>

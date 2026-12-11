@@ -111,8 +111,15 @@
                                 </td>
                                 <td class="py-3 px-4 text-slate-600">🏠 {{ $st->room }}</td>
                                 <td class="py-3 px-4">
-                                    <div class="font-semibold text-slate-800">{{ $st->parent->name }}</div>
-                                    <div class="text-[10px] text-slate-500">{{ $st->parent->phone ?? '-' }}</div>
+                                    @if($st->parent)
+                                        <div class="font-semibold text-slate-800">{{ $st->parent->name }}</div>
+                                        <div class="text-[10px] text-slate-500">{{ $st->parent->phone ?? $st->parent_phone ?? '-' }}</div>
+                                    @else
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">
+                                            ⏳ Menunggu Wali
+                                        </span>
+                                        <div class="text-[10px] text-slate-500 mt-0.5">{{ $st->parent_phone ?? '-' }}</div>
+                                    @endif
                                 </td>
                                 <td class="py-3 px-4 text-right font-black text-emerald-700 tabular-nums text-sm">
                                     Rp {{ number_format($st->balance, 0, ',', '.') }}
