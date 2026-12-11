@@ -96,9 +96,19 @@
                             <label class="block font-bold text-slate-800">Unggah Bukti Transfer (Foto/Screenshot):</label>
                             
                             @if($transaction->proof_image)
-                                <div class="p-3 bg-white rounded-xl border border-emerald-300 flex items-center justify-between">
-                                    <span class="text-emerald-800 font-bold">✓ Bukti Transfer Telah Diunggah</span>
-                                    <a href="{{ asset('storage/' . $transaction->proof_image) }}" target="_blank" class="text-emerald-700 font-bold underline">Lihat Foto</a>
+                                @php
+                                    $proofUrl = str_starts_with($transaction->proof_image, 'data:')
+                                        ? $transaction->proof_image
+                                        : asset('storage/' . $transaction->proof_image);
+                                @endphp
+                                <div class="p-3 bg-white rounded-xl border border-emerald-300 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-emerald-800 font-bold">✓ Bukti Transfer Telah Diunggah</span>
+                                        @if(!str_starts_with($transaction->proof_image, 'data:'))
+                                            <a href="{{ $proofUrl }}" target="_blank" class="text-emerald-700 font-bold underline">Lihat Foto</a>
+                                        @endif
+                                    </div>
+                                    <img src="{{ $proofUrl }}" alt="Bukti Transfer" class="max-h-56 rounded-lg border border-slate-200 mx-auto object-contain">
                                 </div>
                                 <p class="text-[11px] text-amber-800">Mohon menunggu Admin Pesantren memverifikasi kelayakan transaksi ini.</p>
                             @else

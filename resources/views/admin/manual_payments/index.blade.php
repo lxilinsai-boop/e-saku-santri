@@ -53,9 +53,14 @@
                                 </td>
                                 <td class="py-4 px-4 text-center">
                                     @if($trx->proof_image)
-                                        <a href="{{ asset('storage/' . $trx->proof_image) }}" target="_blank" class="px-3 py-1.5 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-bold rounded-lg text-xs inline-flex items-center gap-1">
+                                        @php
+                                            $proofUrl = str_starts_with($trx->proof_image, 'data:')
+                                                ? $trx->proof_image
+                                                : asset('storage/' . $trx->proof_image);
+                                        @endphp
+                                        <button type="button" onclick="showProofModal(this.dataset.src)" data-src="{{ $proofUrl }}" class="px-3 py-1.5 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-bold rounded-lg text-xs inline-flex items-center gap-1">
                                             🔍 Buka Foto Bukti
-                                        </a>
+                                        </button>
                                     @else
                                         <span class="text-amber-700 font-semibold italic text-[11px]">Belum diunggah</span>
                                     @endif
@@ -110,8 +115,30 @@
     </div>
 </div>
 
+<!-- Modal Lihat Foto Bukti -->
+<div id="proof-modal" onclick="closeProofModal()" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Foto Bukti Transfer</h3>
+            <button type="button" onclick="closeProofModal()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-600">✕ Tutup</button>
+        </div>
+        <img id="proof-modal-img" src="" alt="Bukti Transfer" class="max-h-[75vh] w-full object-contain rounded-xl border border-slate-200">
+    </div>
+</div>
+
 @push('scripts')
 <script>
+    function showProofModal(src) {
+        document.getElementById('proof-modal-img').src = src;
+        document.getElementById('proof-modal').classList.remove('hidden');
+        document.getElementById('proof-modal').classList.add('flex');
+    }
+
+    function closeProofModal() {
+        document.getElementById('proof-modal').classList.add('hidden');
+        document.getElementById('proof-modal').classList.remove('flex');
+    }
+
     function showRejectModal(ref, studentName) {
         document.getElementById('reject-form').action = '/admin/manual-payments/' + ref + '/reject';
         document.getElementById('reject-desc').innerText = 'Anda akan menolak transaksi top-up untuk santri ' + studentName + '.';

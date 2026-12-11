@@ -116,8 +116,15 @@ class TopupController extends Controller
         ]);
 
         if ($request->hasFile('proof_image')) {
-            $path = $request->file('proof_image')->store('proofs', 'public');
-            $transaction->proof_image = $path;
+            $file = $request->file('proof_image');
+            if (isset($_ENV['VERCEL']) || getenv('VERCEL')) {
+                $mime = $file->getMimeType() ?: 'image/jpeg';
+                $base64 = base64_encode(file_get_contents($file->getRealPath()));
+                $transaction->proof_image = 'data:' . $mime . ';base64,' . $base64;
+            } else {
+                $path = $file->store('proofs', 'public');
+                $transaction->proof_image = $path;
+            }
             $transaction->save();
         }
 

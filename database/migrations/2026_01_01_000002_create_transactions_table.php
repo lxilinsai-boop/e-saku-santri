@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('method'); // QRIS, Transfer, Tunai, Manual Transfer
             $table->string('status')->default('pending'); // pending, success, failed, expired
             $table->text('note')->nullable();
-            $table->string('proof_image')->nullable();
+            $table->longText('proof_image')->nullable();
             $table->timestamps();
         });
     }
