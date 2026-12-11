@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 130" width="320" height="130">
+  <g transform="rotate(-8 160 65)">
+    <rect x="14" y="18" width="292" height="94" rx="5" fill="none" stroke="#dc2626" stroke-width="8"/>
+    <rect x="23" y="27" width="274" height="76" rx="2" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="18 3 8 2 24 3"/>
+    <text x="160" y="83" fill="#dc2626" font-family="Impact, Arial Black, sans-serif" font-size="52" font-weight="900" text-anchor="middle" letter-spacing="6">PENDING</text>
+  </g>
+</svg>

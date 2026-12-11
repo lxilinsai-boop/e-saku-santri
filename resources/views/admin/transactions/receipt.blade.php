@@ -109,14 +109,23 @@
 
         <!-- Footer Signatures -->
         <div class="pt-4 grid grid-cols-2 gap-4 text-center text-[11px] text-slate-500">
-            <div>
-                <p class="mb-12">Wali Santri / Penerima,</p>
+            <div class="flex flex-col justify-between items-center min-h-[124px]">
+                <p>Wali Santri / Penerima,</p>
                 <p class="font-bold text-slate-800 border-t border-slate-300 pt-1 inline-block px-4">
                     {{ $transaction->student->parent?->name ?? 'Belum Terhubung' }}
                 </p>
             </div>
-            <div>
-                <p class="mb-12">Admin Pengurus Pesantren,</p>
+            <div class="flex flex-col justify-between items-center min-h-[124px]">
+                <p>Admin Pengurus Pesantren,</p>
+                <div class="my-1 flex items-center justify-center h-20">
+                    @if($transaction->status === 'success')
+                        <img src="{{ asset('images/stamp-approved.svg') }}" alt="APPROVED" class="h-20 w-auto object-contain select-none opacity-90">
+                    @elseif($transaction->status === 'pending')
+                        <img src="{{ asset('images/stamp-pending.svg') }}" alt="PENDING" class="h-14 w-auto object-contain select-none opacity-90">
+                    @else
+                        <img src="{{ asset('images/stamp-rejected.svg') }}" alt="DITOLAK" class="h-14 w-auto object-contain select-none opacity-90">
+                    @endif
+                </div>
                 <p class="font-bold text-slate-800 border-t border-slate-300 pt-1 inline-block px-4">
                     {{ $transaction->user ? $transaction->user->name : 'Admin Pesantren' }}
                 </p>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260">
+  <defs>
+    <path id="topArc" d="M 48,130 A 82,82 0 1,1 212,130" fill="none"/>
+    <path id="bottomArc" d="M 212,130 A 82,82 0 1,1 48,130" fill="none"/>
+  </defs>
+  <g transform="rotate(-14 130 130)" fill="none" stroke="#15803d">
+    <!-- Outer rings -->
+    <circle cx="130" cy="130" r="108" stroke-width="6"/>
+    <circle cx="130" cy="130" r="99" stroke-width="2.5"/>
+    <!-- Inner ring -->
+    <circle cx="130" cy="130" r="64" stroke-width="3.5"/>
+    <circle cx="130" cy="130" r="57" stroke-width="1.8"/>
+    <!-- Vertical stripes inside inner circle -->
+    <g stroke="#15803d" stroke-width="3" opacity="0.85">
+      <line x1="84" y1="92" x2="84" y2="168"/>
+      <line x1="94" y1="82" x2="94" y2="178"/>
+      <line x1="104" y1="76" x2="104" y2="184"/>
+      <line x1="114" y1="74" x2="114" y2="186"/>
+      <line x1="124" y1="73" x2="124" y2="187"/>
+      <line x1="136" y1="73" x2="136" y2="187"/>
+      <line x1="146" y1="74" x2="146" y2="186"/>
+      <line x1="156" y1="76" x2="156" y2="184"/>
+      <line x1="166" y1="82" x2="166" y2="178"/>
+      <line x1="176" y1="92" x2="176" y2="168"/>
+    </g>
+    <!-- Curved text -->
+    <text fill="#15803d" stroke="none" font-family="Arial Black, Impact, sans-serif" font-size="22" font-weight="900" letter-spacing="4">
+      <textPath href="#topArc" startOffset="50%" text-anchor="middle">APPROVED</textPath>
+    </text>
+    <text fill="#15803d" stroke="none" font-family="Arial Black, Impact, sans-serif" font-size="22" font-weight="900" letter-spacing="4">
+      <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">APPROVED</textPath>
+    </text>
+    <!-- Center banner -->
+    <rect x="6" y="101" width="248" height="58" rx="4" fill="#ffffff" stroke="none"/>
+    <line x1="6" y1="103" x2="254" y2="103" stroke="#15803d" stroke-width="5"/>
+    <line x1="6" y1="157" x2="254" y2="157" stroke="#15803d" stroke-width="5"/>
+    <text x="130" y="143" fill="#15803d" stroke="none" font-family="Arial Black, Impact, sans-serif" font-size="37" font-weight="900" text-anchor="middle" letter-spacing="3">APPROVED</text>
+  </g>
+</svg>
