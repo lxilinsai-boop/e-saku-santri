@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,8 @@ class AuthController extends Controller
                     ->with('success', "Selamat datang kembali, Ustadz/Admin {$user->name}.");
             }
 
+            Student::linkStudentsToParent($user);
+
             return redirect()->intended(route('parent.dashboard'))
                 ->with('success', "Selamat datang kembali, Bpk/Ibu {$user->name}.");
         }
@@ -69,19 +72,28 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
+        $normalizedPhone = Student::normalizePhone($validated['phone']) ?? $validated['phone'];
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'phone' => $validated['phone'],
+            'phone' => $normalizedPhone,
             'role' => 'parent', // Always automatically 'parent'
             'password' => Hash::make($validated['password']),
         ]);
 
+        $linkedCount = Student::linkStudentsToParent($user);
+
         Auth::login($user);
         $request->session()->regenerate();
 
+        $welcomeMsg = 'Pendaftaran akun Wali Santri berhasil! Selamat datang di E-Saku Santri.';
+        if ($linkedCount > 0) {
+            $welcomeMsg = "Pendaftaran berhasil! {$linkedCount} data santri otomatis terhubung ke akun Anda berdasarkan No. HP.";
+        }
+
         return redirect()->route('parent.dashboard')
-            ->with('success', 'Pendaftaran akun Wali Santri berhasil! Selamat datang di E-Saku Santri.');
+            ->with('success', $welcomeMsg);
     }
 
     public function logout(Request $request): RedirectResponse

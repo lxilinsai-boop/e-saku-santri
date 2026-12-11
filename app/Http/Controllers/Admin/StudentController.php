@@ -20,7 +20,8 @@ class StudentController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('nis', 'like', "%{$search}%")
-                  ->orWhere('room', 'like', "%{$search}%");
+                  ->orWhere('room', 'like', "%{$search}%")
+                  ->orWhere('parent_phone', 'like', "%{$search}%");
             });
         }
 
@@ -38,29 +39,56 @@ class StudentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'parent_id' => ['required', 'exists:users,id'],
+            'parent_id' => ['nullable', 'exists:users,id'],
+            'parent_phone' => ['nullable', 'string', 'max:25'],
             'name' => ['required', 'string', 'max:255'],
             'nis' => ['required', 'string', 'max:50', 'unique:students,nis'],
             'room' => ['required', 'string', 'max:100'],
             'initial_balance' => ['nullable', 'integer', 'min:0'],
         ], [
-            'parent_id.required' => 'Wali santri wajib dipilih.',
             'name.required' => 'Nama santri wajib diisi.',
             'nis.required' => 'NIS santri wajib diisi.',
             'nis.unique' => 'NIS ini sudah digunakan oleh santri lain.',
             'room.required' => 'Asrama/Kamar santri wajib diisi.',
         ]);
 
+        $normalizedPhone = Student::normalizePhone($validated['parent_phone'] ?? null);
+        $parentId = $validated['parent_id'] ?? null;
+
+        if (!$parentId && !$normalizedPhone) {
+            return back()->withInput()->withErrors([
+                'parent_phone' => 'Isi No. HP Orang Tua atau pilih akun Wali Santri.',
+            ]);
+        }
+
+        $matchedParent = null;
+        if (!$parentId && $normalizedPhone) {
+            $matchedParent = Student::findParentByPhone($normalizedPhone);
+            if ($matchedParent) {
+                $parentId = $matchedParent->id;
+            }
+        } elseif ($parentId && !$normalizedPhone) {
+            $selectedParent = User::find($parentId);
+            $normalizedPhone = Student::normalizePhone($selectedParent?->phone);
+        }
+
         $student = Student::create([
-            'parent_id' => $validated['parent_id'],
+            'parent_id' => $parentId,
+            'parent_phone' => $normalizedPhone,
             'name' => $validated['name'],
             'nis' => $validated['nis'],
             'room' => $validated['room'],
             'balance' => $validated['initial_balance'] ?? 0,
         ]);
 
-        return redirect()->route('admin.students.index')
-            ->with('success', "Santri {$student->name} (NIS: {$student->nis}) berhasil ditambahkan.");
+        $msg = "Santri {$student->name} (NIS: {$student->nis}) berhasil ditambahkan.";
+        if ($matchedParent) {
+            $msg .= " Otomatis terhubung ke akun Wali Santri {$matchedParent->name} berdasarkan No. HP.";
+        } elseif (!$parentId) {
+            $msg .= " Akan otomatis terhubung saat Wali Santri mendaftar dengan No. HP {$normalizedPhone}.";
+        }
+
+        return redirect()->route('admin.students.index')->with('success', $msg);
     }
 
     public function edit(Student $student): View
@@ -72,19 +100,44 @@ class StudentController extends Controller
     public function update(Request $request, Student $student): RedirectResponse
     {
         $validated = $request->validate([
-            'parent_id' => ['required', 'exists:users,id'],
+            'parent_id' => ['nullable', 'exists:users,id'],
+            'parent_phone' => ['nullable', 'string', 'max:25'],
             'name' => ['required', 'string', 'max:255'],
             'nis' => ['required', 'string', 'max:50', 'unique:students,nis,' . $student->id],
             'room' => ['required', 'string', 'max:100'],
         ], [
-            'parent_id.required' => 'Wali santri wajib dipilih.',
             'name.required' => 'Nama santri wajib diisi.',
             'nis.required' => 'NIS santri wajib diisi.',
             'nis.unique' => 'NIS ini sudah terdaftar untuk santri lain.',
             'room.required' => 'Asrama/Kamar santri wajib diisi.',
         ]);
 
-        $student->update($validated);
+        $normalizedPhone = Student::normalizePhone($validated['parent_phone'] ?? null);
+        $parentId = $validated['parent_id'] ?? null;
+
+        if (!$parentId && !$normalizedPhone) {
+            return back()->withInput()->withErrors([
+                'parent_phone' => 'Isi No. HP Orang Tua atau pilih akun Wali Santri.',
+            ]);
+        }
+
+        if (!$parentId && $normalizedPhone) {
+            $matchedParent = Student::findParentByPhone($normalizedPhone);
+            if ($matchedParent) {
+                $parentId = $matchedParent->id;
+            }
+        } elseif ($parentId && !$normalizedPhone) {
+            $selectedParent = User::find($parentId);
+            $normalizedPhone = Student::normalizePhone($selectedParent?->phone);
+        }
+
+        $student->update([
+            'parent_id' => $parentId,
+            'parent_phone' => $normalizedPhone,
+            'name' => $validated['name'],
+            'nis' => $validated['nis'],
+            'room' => $validated['room'],
+        ]);
 
         return redirect()->route('admin.students.index')
             ->with('success', "Data santri {$student->name} berhasil diperbarui.");

@@ -75,13 +75,15 @@ class WithdrawalController extends Controller
                     'note' => $validated['note'],
                 ]);
 
-                // Create in-app notification for Parent
-                Notification::create([
-                    'user_id' => $student->parent_id,
-                    'title' => 'Uang Santri Dikeluarkan',
-                    'body' => "Uang santri {$student->name} sebesar Rp " . number_format($amount, 0, ',', '.') . " telah dikeluarkan oleh Admin Pesantren ({$admin->name}) untuk keperluan: {$validated['note']}. Sisa saldo: Rp " . number_format($student->balance, 0, ',', '.'),
-                    'transaction_id' => $trx->id,
-                ]);
+                // Create in-app notification for Parent (if linked)
+                if ($student->parent_id) {
+                    Notification::create([
+                        'user_id' => $student->parent_id,
+                        'title' => 'Uang Santri Dikeluarkan',
+                        'body' => "Uang santri {$student->name} sebesar Rp " . number_format($amount, 0, ',', '.') . " telah dikeluarkan oleh Admin Pesantren ({$admin->name}) untuk keperluan: {$validated['note']}. Sisa saldo: Rp " . number_format($student->balance, 0, ',', '.'),
+                        'transaction_id' => $trx->id,
+                    ]);
+                }
 
                 return $trx;
             });

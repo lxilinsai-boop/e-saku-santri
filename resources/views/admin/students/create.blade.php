@@ -15,10 +15,23 @@
         <form action="{{ route('admin.students.store') }}" method="POST" id="student_form" class="p-6 space-y-4">
             @csrf
 
-            <!-- Searchable Parent Selection -->
+            <!-- Auto-link by Parent Phone -->
+            <div class="p-4 bg-emerald-50/70 rounded-xl border border-emerald-200 space-y-2">
+                <label for="parent_phone" class="block text-xs font-bold text-emerald-950 uppercase">
+                    📱 No. HP / WhatsApp Orang Tua (Hubungkan Otomatis)
+                </label>
+                <input type="text" name="parent_phone" id="parent_phone" value="{{ old('parent_phone') }}"
+                    class="w-full px-4 py-3 rounded-xl border border-emerald-300 focus:ring-2 focus:ring-emerald-600 text-sm font-mono bg-white shadow-sm"
+                    placeholder="Contoh: 081234567890">
+                <p class="text-[11px] text-emerald-800">
+                    Cukup masukkan No. HP orang tua. Jika akun wali sudah ada akan <strong>otomatis terhubung</strong>; jika belum, akan terhubung otomatis saat wali mendaftar pakai No. HP ini.
+                </p>
+            </div>
+
+            <!-- Searchable Parent Selection (Optional) -->
             <div>
                 <label for="parent_search_input" class="block text-xs font-bold text-slate-700 uppercase mb-1">
-                    Hubungkan Wali Santri (Akun Parent) <span class="text-rose-500">*</span>
+                    Atau Pilih Akun Wali Santri Manual <span class="text-slate-400 font-normal">(Opsional)</span>
                 </label>
 
                 <div class="relative" id="parent-select-container">
@@ -32,7 +45,6 @@
                         <input type="text" id="parent_search_input" 
                             placeholder="🔍 Ketik nama, email, atau no. HP wali santri..." 
                             autocomplete="off"
-                            required
                             class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm font-semibold bg-white shadow-sm transition">
                         
                         <!-- Clear Search Button -->
@@ -224,14 +236,18 @@
             }
         });
 
-        // Prevent submit if no valid parent selected
+        // Prevent submit only if neither parent_id nor parent_phone is filled
         if (form) {
             form.addEventListener('submit', (e) => {
-                if (!select.value) {
+                const phoneInput = document.getElementById('parent_phone');
+                const hasPhone = phoneInput && phoneInput.value.trim().length > 0;
+                if (!select.value && !hasPhone) {
                     e.preventDefault();
-                    input.focus();
-                    input.classList.add('ring-2', 'ring-rose-500', 'border-rose-500');
-                    alert('Silakan pilih salah satu akun wali santri dari hasil pencarian.');
+                    if (phoneInput) {
+                        phoneInput.focus();
+                        phoneInput.classList.add('ring-2', 'ring-rose-500', 'border-rose-500');
+                    }
+                    alert('Silakan isi No. HP Orang Tua atau pilih salah satu akun wali santri.');
                 }
             });
         }

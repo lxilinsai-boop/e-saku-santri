@@ -56,8 +56,15 @@
                                 🏠 {{ $st->room }}
                             </td>
                             <td class="py-3.5 px-4">
-                                <div class="font-bold text-slate-800">{{ $st->parent->name }}</div>
-                                <div class="text-[11px] text-slate-500">📱 {{ $st->parent->phone ?? '-' }}</div>
+                                @if($st->parent)
+                                    <div class="font-bold text-slate-800">{{ $st->parent->name }}</div>
+                                    <div class="text-[11px] text-slate-500">📱 {{ $st->parent->phone ?? $st->parent_phone ?? '-' }}</div>
+                                @else
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px]">
+                                        ⏳ Menunggu Wali Mendaftar
+                                    </span>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">📱 {{ $st->parent_phone ?? '-' }}</div>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4 text-right font-black text-emerald-800 text-sm tabular-nums">
                                 Rp {{ number_format($st->balance, 0, ',', '.') }}
